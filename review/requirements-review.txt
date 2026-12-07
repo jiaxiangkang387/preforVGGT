@@ -1,0 +1,6 @@
+# CPU review utilities. audit_local.py works without these unless --plots is used.
+# No torch, CUDA packages or model weights are needed for this review.
+numpy>=1.26,<3
+opencv-python-headless==4.10.0.84
+Pillow==11.3.0
+matplotlib>=3.9,<4
