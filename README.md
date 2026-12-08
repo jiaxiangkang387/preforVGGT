@@ -27,6 +27,7 @@ Windows 激活命令为 `.venv\Scripts\Activate.ps1`。测试不需要下载权�
 |review/evaluate_alignment_sensitivity.py|三种真实深度参考采样对照，支持数据路径重映射|
 |review/baseline_code/|冻结的评价源码；保留作采样复核基线|
 |revision_tools/review_real.py|独立数值复算、共同像素和困难帧图|
+|revision_tools/compare_review_results.py|按协议键核对接收端复算与已发布的 18 行小型结果表|
 |revision_tools/render_courtyard.py|同次实际点云、相机及离线旋转素材|
 |revision_tools/verify_handoff.py|检查 NPZ 字段、输入图像、GLB、相机和视频|
 |revision_tools/verify_trajectory_inputs.py|复验正式 40 帧相机和真值关联，导出无损轻量姿态副本|
@@ -55,7 +56,9 @@ python review/evaluate_alignment_sensitivity.py --runs outputs/tum_10 outputs/tu
 python revision_tools/remap_manifests.py --root . --output relocated_manifests
 ```
 
-原始 NPZ/config/manifest 保留运行时路径作为证据；复算入口用 `--data-root` 定位本机 PNG，不修改原 NPZ。`review_real.py` 与室外渲染/验收入口使用交接包的 `revisions/v2_20261207/` 目录结构。`verify_handoff.py` 的视频检查需要 ffmpeg/ffprobe。
+原始 NPZ/config/manifest 保留运行时路径作为证据；复算入口用 `--data-root` 定位本机 PNG，不修改原 NPZ。`review_real.py` 可通过 `--alignment-root` 核对本机新生成的分支结果；省略时沿用交接包的历史目录。`verify_handoff.py` 默认使用 ffmpeg/ffprobe，也可显式选 `--video-backend opencv` 完整解码视频。两种方式均不代替播放器实际试播。
+
+12 月 8 日三号接收端独立复核的命令、数值容差与职责边界见 [ROLE3_REVIEW_20261208.md](ROLE3_REVIEW_20261208.md)。31 项 CPU 测试通过；公开仓库仅增加脚本与小型数值比较，真实输入、预测、困难帧及汇报材料仍通过组内云盘交付。
 
 ## GPU 推理准备
 

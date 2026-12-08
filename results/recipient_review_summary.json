@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "rows": 18,
+  "metric_comparisons": 126,
+  "maximum_absolute_difference": 8.526512829121202e-13,
+  "numeric_tolerance": 1e-10,
+  "pixel_counts_require_exact_equality": true,
+  "scope": "Table agreement; does not establish raw-data integrity or human acceptance"
+}

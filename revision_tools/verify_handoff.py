@@ -17,7 +17,9 @@ def sha256(path:Path)->str:
 
 def main()->None:
     """Fail if a run contract, portable data mapping, camera or media check fails."""
-    ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path('.'));ap.add_argument('--output',type=Path,required=True);a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path('.'));ap.add_argument('--output',type=Path,required=True)
+    ap.add_argument('--video-backend',choices=('ffmpeg','opencv'),default='ffmpeg',help='OpenCV provides full decoding when ffprobe/ffmpeg are unavailable')
+    a=ap.parse_args()
     root=a.root.resolve();results=[]
     required={'frame_ids','rgb_timestamps','image_paths','extrinsic','intrinsic','depth','depth_conf','images','world_points','world_points_conf','world_points_from_depth'}
     for name in ('e0','tum_10','tum_20','tum_40','eth3d_courtyard_n38_run01'):
@@ -53,11 +55,29 @@ def main()->None:
                         'glb_colored_points':len(geo.vertices),'camera_unprojection_max_error':max(errors),
                         'sha256':{f:sha256(run/f) for f in ('predictions.npz','reconstruction.glb','manifest.csv','config.json')}})
     video=root/'revisions/v2_20261207/courtyard_media/courtyard_orbit_25s.mp4'
-    probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height,nb_frames','-show_entries','format=duration,size','-of','json',str(video)]))
-    assert abs(float(probe['format']['duration'])-25)<.01 and int(probe['streams'][0]['nb_frames'])==300
-    subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(video),'-f','null','-'],check=True,stdin=subprocess.DEVNULL)
-    report={'passed':True,'runs':results,'video':probe,'full_video_decode':'passed',
-            'interactive_playback':'Not verified: browser URL security policy blocks local file pages; recipient must play the offline MP4.',
+    if a.video_backend=='ffmpeg':
+        probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height,nb_frames','-show_entries','format=duration,size','-of','json',str(video)]))
+        assert abs(float(probe['format']['duration'])-25)<.01 and int(probe['streams'][0]['nb_frames'])==300
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(video),'-f','null','-'],check=True,stdin=subprocess.DEVNULL)
+    else:
+        import cv2
+        capture=cv2.VideoCapture(str(video))
+        if not capture.isOpened():raise ValueError(f'Cannot open video: {video}')
+        fps=capture.get(cv2.CAP_PROP_FPS);decoded=0
+        declared=int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        size=[int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)),int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))]
+        try:
+            while True:
+                ok,frame=capture.read()
+                if not ok:break
+                assert frame.shape[:2]==(size[1],size[0])
+                decoded+=1
+        finally:capture.release()
+        assert fps>0 and decoded==declared==300 and abs(decoded/fps-25)<.01
+        probe={'backend':'opencv','version':cv2.__version__,'decoded_frames':decoded,'fps':fps,
+               'duration_seconds':decoded/fps,'width':size[0],'height':size[1],'bytes':video.stat().st_size}
+    report={'passed':True,'runs':results,'video':probe,'video_backend':a.video_backend,'full_video_decode':'passed',
+            'interactive_playback':'Not checked by this command; GUI playback is a separate check.',
             'human_receipts':'Pending; automated evidence is not Wang/Lu sign-off.'}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps({'passed':True,'runs':len(results),'video_frames':300,'human_playback_pending':True}))

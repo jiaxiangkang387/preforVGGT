@@ -29,8 +29,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', type=Path, default=Path('.'))
     ap.add_argument('--output', type=Path, required=True)
+    ap.add_argument('--alignment-root', type=Path,
+                    help='Fresh three-sampler output directory; defaults to the archived project location')
     a = ap.parse_args()
     root, out = a.root.resolve(), a.output.resolve()
+    alignment_root = (a.alignment_root.resolve() if a.alignment_root else
+                      root/'revisions/v2_20261207/alignment_real_run01')
     out.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader((root/'manifests/manifest_10.csv').open()))
     ids = [r['frame_id'] for r in rows]
@@ -56,7 +60,7 @@ def main() -> None:
     for support in ('native_support','fixed_cross_sampler_support'):
         for mode, gt in zip(modes,refs):
             mask = common_support([gt],preds) if support=='native_support' else fixed_mask
-            official_rows = list(csv.DictReader((root/f'revisions/v2_20261207/alignment_real_run01/{mode}/depth_metrics.csv').open()))
+            official_rows = list(csv.DictReader((alignment_root/mode/'depth_metrics.csv').open()))
             for j,n in enumerate((10,20,40)):
                 m = calibrated_metrics(preds[j],gt,mask,calibration,evaluation)
                 if support=='native_support':
@@ -79,6 +83,7 @@ def main() -> None:
             group=[r for r in result_rows if r['support']==support and r['sampler']==mode]
             ranks.append({'support':support,'sampler':mode,**{key:[r['input_frames'] for r in sorted(group,key=lambda x:x[key])] for key in ('rmse_m','absrel_percent','scale_cv_percent')}})
     report={'raw_recomputation_max_abs_difference':maximum_difference,'calibration_frame_ids':[ids[i] for i in calibration],
+            'alignment_root': str(alignment_root),
             'evaluation_frame_ids':[ids[i] for i in evaluation],'rankings':ranks,
             'fixed_support_calibration_pixels':int(fixed_mask[calibration].sum()),'fixed_support_evaluation_pixels':int(fixed_mask[evaluation].sum()),
             'main_protocol':'Retain legacy OpenCV INTER_NEAREST as the frozen baseline; other samplers and fixed support are sensitivity analyses.',
