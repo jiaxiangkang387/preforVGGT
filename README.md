@@ -2,7 +2,9 @@
 
 VGGT-1B 的 TUM 深度评价与 ETH3D Courtyard 三维重建复现代码。使用公开预训练权重，不训练模型。
 
-仓库可直接 clone；组员通过 Fork → 分支 → Pull Request 协作，见 [CONTRIBUTING.md](CONTRIBUTING.md)。完整原图、模型预测、PPT 和离线视频通过组内云盘交接，不加入 Git 历史。
+仓库可直接 clone；组员通过 Fork → 分支 → Pull Request 协作，见 [CONTRIBUTING.md](CONTRIBUTING.md)。完整原图、模型预测、PPT 和离线视频从 [GitHub Release](https://github.com/jiaxiangkang387/preforVGGT/releases/tag/handoff-20261208-v2) 下载；大型附件不加入 Git 历史。
+
+**最终交接：[在线总索引](FINAL_HANDOFF.md) · [全部附件与小NPZ直接下载](https://github.com/jiaxiangkang387/preforVGGT/releases/tag/handoff-20261208-v2)。**
 
 ## 快速检查（无需 GPU）
 
