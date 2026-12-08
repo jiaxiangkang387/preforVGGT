@@ -29,6 +29,11 @@ Windows 激活命令为 `.venv\Scripts\Activate.ps1`。测试不需要下载权�
 |revision_tools/review_real.py|独立数值复算、共同像素和困难帧图|
 |revision_tools/render_courtyard.py|同次实际点云、相机及离线旋转素材|
 |revision_tools/verify_handoff.py|检查 NPZ 字段、输入图像、GLB、相机和视频|
+|revision_tools/verify_trajectory_inputs.py|复验正式 40 帧相机和真值关联，导出无损轻量姿态副本|
+|revision_tools/check_handoff_contracts.py|核对冻结清单、原图、性能表、采样分支和共同掩膜|
+|revision_tools/render_tum_cameras.py|从同次 GLB 和内外参生成室内相机叠加检查图|
+
+12 月 8 日补充交接的使用方法见 [HANDOFF_20261208.md](HANDOFF_20261208.md)。新增工具只检查已保存的数据，不进行 ATE 拟合或重新推理。新增 6 项测试的命令是 `python -m pytest -q tests revision_tools/test_review_math.py revision_tools/test_trajectory_inputs.py`。
 
 ## 已完成的实测范围
 
